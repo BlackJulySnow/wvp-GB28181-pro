@@ -194,7 +194,7 @@ public class DeviceChannelProvider {
     public String getByPage(Map<String, Object> params) {
         StringBuilder sqlBuild = new StringBuilder();
         sqlBuild.append(getBaseSelectSql());
-        sqlBuild.append(" where data_type = ").append(ChannelDataType.GB28181.getValue());
+        sqlBuild.append(" where data_type = ").append(ChannelDataType.GB28181);
         if (params.get("permitNum") != null) {
             sqlBuild.append(" AND dc.permit_num = #{permitNum}");
         }

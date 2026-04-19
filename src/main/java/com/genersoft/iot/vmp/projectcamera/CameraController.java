@@ -82,7 +82,7 @@ public class CameraController {
             cameraInfo.setDevicePosition(o.getName());
             cameraInfo.setFrontType(o.getPtzTypeText());
             cameraInfo.setManufacturer(o.getManufacturer());
-            cameraInfo.setCameraId(channel.getDeviceId());
+            cameraInfo.setCameraId(o.getDeviceId());
             cameraInfo.setAccessType("国标通道");
             cameraInfo.setSipNo(sipConfig.getId());
             cameraInfo.setSipField(sipConfig.getDomain());
