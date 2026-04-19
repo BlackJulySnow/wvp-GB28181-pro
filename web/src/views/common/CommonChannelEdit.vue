@@ -230,6 +230,16 @@
             <el-option label="3级增强" value="3" />
           </el-select>
         </el-form-item>
+        <el-divider>施工监控信息</el-divider>
+        <el-form-item label="施工许可证号">
+          <el-input v-model="form.permitNum" placeholder="请输入施工许可证号" />
+        </el-form-item>
+        <el-form-item label="办理人姓名">
+          <el-input v-model="form.handlerName" placeholder="请输入办理人姓名" />
+        </el-form-item>
+        <el-form-item label="办理人电话">
+          <el-input v-model="form.handlerPhone" placeholder="请输入办理人电话" />
+        </el-form-item>
         <el-form-item >
           <el-checkbox v-model="form.enableBroadcastForBool" >语音对讲(非标属性)</el-checkbox>
         </el-form-item>

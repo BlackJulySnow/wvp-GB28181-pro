@@ -151,6 +151,9 @@ public interface CommonGBChannelMapper {
             "<if test='gbSvcSpaceSupportMod != null' > , gb_svc_space_support_mod = #{gbSvcSpaceSupportMod}</if> " +
             "<if test='gbSvcTimeSupportMode != null' > , gb_svc_time_support_mode = #{gbSvcTimeSupportMode}</if> " +
             "<if test='enableBroadcast != null' > , enable_broadcast = #{enableBroadcast}</if> " +
+            "<if test='permitNum != null' > , permit_num = #{permitNum}</if> " +
+            "<if test='handlerName != null' > , handler_name = #{handlerName}</if> " +
+            "<if test='handlerPhone != null' > , handler_phone = #{handlerPhone}</if> " +
             " WHERE id = #{gbId}"+
             " </script>"})
     int update(CommonGBChannel commonGBChannel);

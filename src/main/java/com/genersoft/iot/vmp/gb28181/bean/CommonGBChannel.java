@@ -156,6 +156,15 @@ public class CommonGBChannel {
     @Schema(description = "抽稀后的图层层级")
     private Integer mapLevel;
 
+    @Schema(description = "施工许可证号（非标）")
+    private String permitNum;
+
+    @Schema(description = "办理人姓名（非标）")
+    private String handlerName;
+
+    @Schema(description = "办理人电话（非标）")
+    private String handlerPhone;
+
     public String encode(String serverDeviceId) {
         return encode(null, serverDeviceId);
     }
