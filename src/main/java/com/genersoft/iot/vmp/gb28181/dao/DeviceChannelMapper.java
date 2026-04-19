@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.*;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用于存储设备通道信息
@@ -616,5 +617,78 @@ public interface DeviceChannelMapper {
             " </script>"})
     void offlineByDeviceIds(List<Device> deviceList);
 
+    /**
+     * projectcamera: 通过数据库自增ID查询通道
+     */
+    @SelectProvider(type = DeviceChannelProvider.class, method = "getOne")
+    DeviceChannel getByDBId(@Param("id") int id);
+
+    /**
+     * projectcamera: 通过施工许可证号查询通道
+     */
+    @Select("SELECT dc.* FROM wvp_device_channel dc WHERE dc.permit_num = #{permitNum}")
+    DeviceChannel getByPermitNum(@Param("permitNum") String permitNum);
+
+    /**
+     * projectcamera: 更新通道自定义字段
+     */
+    @Update("<script>" +
+            "UPDATE wvp_device_channel SET " +
+            "<if test='permitNum != null'>permit_num=#{permitNum},</if>" +
+            "<if test='handlerName != null'>handler_name=#{handlerName},</if>" +
+            "<if test='handlerPhone != null'>handler_phone=#{handlerPhone},</if>" +
+            "update_time=#{updateTime} " +
+            "WHERE id=#{id}" +
+            "</script>")
+    int updateInfo(DeviceChannel channel);
+
+    /**
+     * projectcamera: 分页查询通道列表
+     */
+    @Select("<script> SELECT dc.*, " +
+            "d.device_id as parent_device_id, " +
+            "coalesce(d.custom_name, d.name) as parent_name, " +
+            "coalesce(dc.gb_device_id, dc.device_id) as device_id, " +
+            "coalesce(dc.gb_name, dc.name) as name, " +
+            "coalesce(dc.gb_manufacturer, dc.manufacturer) as manufacturer, " +
+            "coalesce(dc.gb_model, dc.model) as model, " +
+            "coalesce(dc.gb_owner, dc.owner) as owner, " +
+            "coalesce(dc.gb_civil_code, dc.civil_code) as civil_code, " +
+            "coalesce(dc.gb_block, dc.block) as block, " +
+            "coalesce(dc.gb_address, dc.address) as address, " +
+            "coalesce(dc.gb_parental, dc.parental) as parental, " +
+            "coalesce(dc.gb_parent_id, dc.parent_id) as parent_id, " +
+            "coalesce(dc.gb_safety_way, dc.safety_way) as safety_way, " +
+            "coalesce(dc.gb_register_way, dc.register_way) as register_way, " +
+            "coalesce(dc.gb_cert_num, dc.cert_num) as cert_num, " +
+            "coalesce(dc.gb_certifiable, dc.certifiable) as certifiable, " +
+            "coalesce(dc.gb_err_code, dc.err_code) as err_code, " +
+            "coalesce(dc.gb_end_time, dc.end_time) as end_time, " +
+            "coalesce(dc.gb_secrecy, dc.secrecy) as secrecy, " +
+            "coalesce(dc.gb_ip_address, dc.ip_address) as ip_address, " +
+            "coalesce(dc.gb_port, dc.port) as port, " +
+            "coalesce(dc.gb_password, dc.password) as password, " +
+            "coalesce(dc.gb_status, dc.status) as status, " +
+            "coalesce(dc.gb_longitude, dc.longitude) as longitude, " +
+            "coalesce(dc.gb_latitude, dc.latitude) as latitude, " +
+            "coalesce(dc.gb_ptz_type, dc.ptz_type) as ptz_type, " +
+            "coalesce(dc.gb_position_type, dc.position_type) as position_type, " +
+            "coalesce(dc.gb_room_type, dc.room_type) as room_type, " +
+            "coalesce(dc.gb_use_type, dc.use_type) as use_type, " +
+            "coalesce(dc.gb_supply_light_type, dc.supply_light_type) as supply_light_type, " +
+            "coalesce(dc.gb_direction_type, dc.direction_type) as direction_type, " +
+            "coalesce(dc.gb_resolution, dc.resolution) as resolution, " +
+            "coalesce(dc.gb_business_group_id, dc.business_group_id) as business_group_id, " +
+            "coalesce(dc.gb_download_speed, dc.download_speed) as download_speed, " +
+            "coalesce(dc.gb_svc_space_support_mod, dc.svc_space_support_mod) as svc_space_support_mod, " +
+            "coalesce(dc.gb_svc_time_support_mode, dc.svc_time_support_mode) as svc_time_support_mode, " +
+            "dc.permit_num, dc.handler_name, dc.handler_phone " +
+            "FROM wvp_device_channel dc " +
+            "LEFT JOIN wvp_device d ON d.id = dc.data_device_id " +
+            "WHERE dc.data_type = 1 " +
+            "<if test='permitNum != null'>AND dc.permit_num = #{permitNum} </if>" +
+            "LIMIT #{offset}, #{pageSize}" +
+            "</script>")
+    List<DeviceChannel> getByPage(@Param("offset") int offset, @Param("pageSize") int pageSize, @Param("permitNum") String permitNum);
 
 }

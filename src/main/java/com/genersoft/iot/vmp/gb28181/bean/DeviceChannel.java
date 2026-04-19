@@ -191,6 +191,15 @@ public class DeviceChannel extends CommonGBChannel {
 	@Schema(description = "通道类型， 默认0, 0： 普通通道，1 行政区划 2 业务分组/虚拟组织")
 	private int channelType;
 
+	@Schema(description = "施工许可证号")
+	private String permitNum;
+
+	@Schema(description = "办理人姓名")
+	private String handlerName;
+
+	@Schema(description = "办理人电话")
+	private String handlerPhone;
+
 	private Integer dataType = ChannelDataType.GB28181;
 
 	public void setPtzType(int ptzType) {

@@ -55,7 +55,10 @@ public class DeviceChannelProvider {
                 " coalesce(dc.gb_business_group_id, dc.business_group_id) as business_group_id,\n" +
                 " coalesce(dc.gb_download_speed, dc.download_speed) as download_speed,\n" +
                 " coalesce(dc.gb_svc_space_support_mod, dc.svc_space_support_mod) as svc_space_support_mod,\n" +
-                " coalesce(dc.gb_svc_time_support_mode,dc.svc_time_support_mode) as svc_time_support_mode\n" +
+                " coalesce(dc.gb_svc_time_support_mode,dc.svc_time_support_mode) as svc_time_support_mode,\n" +
+                " dc.permit_num,\n" +
+                " dc.handler_name,\n" +
+                " dc.handler_phone\n" +
                 " from " +
                 " wvp_device_channel dc " +
                 " left join wvp_device d on d.id = dc.data_device_id "
@@ -184,6 +187,16 @@ public class DeviceChannelProvider {
         }
         if (params.get("hasGroup") != null && !(Boolean)params.get("hasGroup")) {
             sqlBuild.append(" AND coalesce(gb_parent_id, parent_id) is null");
+        }
+        return sqlBuild.toString();
+    }
+
+    public String getByPage(Map<String, Object> params) {
+        StringBuilder sqlBuild = new StringBuilder();
+        sqlBuild.append(getBaseSelectSql());
+        sqlBuild.append(" where data_type = ").append(ChannelDataType.GB28181.getValue());
+        if (params.get("permitNum") != null) {
+            sqlBuild.append(" AND dc.permit_num = #{permitNum}");
         }
         return sqlBuild.toString();
     }
