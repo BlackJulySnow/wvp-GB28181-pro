@@ -618,10 +618,10 @@ public interface DeviceChannelMapper {
     void offlineByDeviceIds(List<Device> deviceList);
 
     /**
-     * projectcamera: 通过数据库自增ID查询通道
+     * projectcamera: 通过国标编号查询通道
      */
-    @SelectProvider(type = DeviceChannelProvider.class, method = "getOne")
-    DeviceChannel getByDBId(@Param("id") int id);
+    @Select("SELECT dc.* FROM wvp_device_channel dc WHERE coalesce(dc.gb_device_id, dc.device_id) = #{deviceId}")
+    DeviceChannel getByDeviceId(@Param("deviceId") String deviceId);
 
     /**
      * projectcamera: 通过施工许可证号查询通道

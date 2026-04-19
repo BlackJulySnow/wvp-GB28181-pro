@@ -7,7 +7,6 @@ import com.genersoft.iot.vmp.conf.UserSetting;
 import com.genersoft.iot.vmp.conf.exception.ControllerException;
 import com.genersoft.iot.vmp.gb28181.bean.Device;
 import com.genersoft.iot.vmp.gb28181.bean.DeviceChannel;
-import com.genersoft.iot.vmp.gb28181.dao.DeviceMapper;
 import com.genersoft.iot.vmp.gb28181.transmit.cmd.impl.SIPCommander;
 import com.genersoft.iot.vmp.gb28181.service.IInviteStreamService;
 import com.genersoft.iot.vmp.gb28181.service.IPlayService;
@@ -39,8 +38,6 @@ public class CameraController {
 
     @Autowired
     private DeviceChannelMapper channelMapper;
-    @Autowired
-    private DeviceMapper deviceMapper;
     @Autowired
     private SipConfig sipConfig;
     @Autowired
@@ -85,7 +82,7 @@ public class CameraController {
             cameraInfo.setDevicePosition(o.getName());
             cameraInfo.setFrontType(o.getPtzTypeText());
             cameraInfo.setManufacturer(o.getManufacturer());
-            cameraInfo.setCameraId(String.valueOf(o.getId()));
+            cameraInfo.setCameraId(channel.getDeviceId());
             cameraInfo.setAccessType("国标通道");
             cameraInfo.setSipNo(sipConfig.getId());
             cameraInfo.setSipField(sipConfig.getDomain());
@@ -160,12 +157,11 @@ public class CameraController {
             String cameraId) {
         if (!auth(dockingKey, dockingScreet))
             return new Result<>("1", "认证失败", "0", null);
-        DeviceChannel channel = channelMapper.getByDBId(Integer.valueOf(cameraId));
+        DeviceChannel channel = channelMapper.getByDeviceId(cameraId);
         if (channel == null) {
             return new Result<>("1", "通道不存在", "0", null);
         }
-        Device device = deviceMapper.query(channel.getDataDeviceId());
-        return play(request, device.getDeviceId(), channel.getDeviceId());
+        return play(request, channel.getParentDeviceId(), channel.getDeviceId());
     }
 
     @GetMapping("/operationCloudCamera")
@@ -177,9 +173,10 @@ public class CameraController {
                                         String szCameraId) throws InterruptedException {
         if (!auth(dockingKey, dockingScreet))
             return new Result<>("1", "认证失败", "0", null);
-        DeviceChannel channel = channelMapper.getByDBId(Integer.valueOf(szCameraId));
-        Device device = deviceMapper.query(channel.getDataDeviceId());
-        String channelGbId = channel.getDeviceId();
+        DeviceChannel channel = channelMapper.getByDeviceId(szCameraId);
+        if (channel == null) {
+            return new Result<>("1", "通道不存在", "0", null);
+        }
         String cmd;
         switch (direct) {
             case 1 -> cmd = "up";
@@ -193,11 +190,11 @@ public class CameraController {
             default -> cmd = "stop";
         }
         if (stop) {
-            ptz(device.getDeviceId(), channelGbId, cmd, step, step, step);
+            ptz(channel.getParentDeviceId(), channel.getDeviceId(), cmd, step, step, step);
             Thread.sleep(300);
-            ptz(device.getDeviceId(), channelGbId, "stop", step, step, step);
+            ptz(channel.getParentDeviceId(), channel.getDeviceId(), "stop", step, step, step);
         } else {
-            ptz(device.getDeviceId(), channelGbId, cmd, step, step, step);
+            ptz(channel.getParentDeviceId(), channel.getDeviceId(), cmd, step, step, step);
         }
         Map<String, Object> map = new HashMap<>();
         map.put("direct", direct);
@@ -216,7 +213,7 @@ public class CameraController {
             return new Result<>("1", "认证失败", "0", null);
         DeviceChannel deviceChannel;
         if (StringUtils.hasText(szCameraId))
-            deviceChannel = channelMapper.getByDBId(Integer.valueOf(szCameraId));
+            deviceChannel = channelMapper.getByDeviceId(szCameraId);
         else
             deviceChannel = channelMapper.getByPermitNum(permitNum);
         CameraStatus cameraStatus = new CameraStatus(String.valueOf(deviceChannel.getId()),
